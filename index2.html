@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Gamer</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Vue -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+
+<body class="bg-light">
+
+<div id="app" class="container mt-5">
+
+  <div class="card p-4 shadow">
+
+    <h2 class="text-center mb-3">🎮 Test: ¿Qué tipo de gamer eres?</h2>
+
+    <!-- Nombre -->
+    <div v-if="!empezar">
+
+      <label>Escribe tu nombre:</label>
+
+      <input type="text"
+             class="form-control"
+             v-model="nombre">
+
+      <button class="btn btn-primary mt-3"
+              @click="iniciar">
+        Comenzar
+      </button>
+
+    </div>
+
+    <!-- Preguntas -->
+    <div v-show="empezar && !terminado">
+
+      <h5>Hola {{ nombre }}</h5>
+
+      <p>{{ preguntas[preguntaActual].texto }}</p>
+
+      <div v-for="opcion in preguntas[preguntaActual].opciones">
+
+        <input type="radio"
+               v-model="respuesta"
+               :value="opcion.puntos">
+
+        {{ opcion.texto }}
+
+      </div>
+
+      <button class="btn btn-success mt-3"
+              @click="siguiente">
+        Siguiente
+      </button>
+
+    </div>
+
+    <!-- Resultado -->
+    <div v-if="terminado">
+
+      <h3 class="text-center">Resultado</h3>
+
+      <p class="text-center">
+        {{ nombre }}, tu tipo de gamer es:
+      </p>
+
+      <h4 class="text-center text-primary">
+        {{ resultado }}
+      </h4>
+
+      <button class="btn btn-secondary mt-3"
+              @click="reiniciar">
+        Repetir
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const app = Vue.createApp({
+
+  data(){
+
+    return{
+
+      nombre: "",
+
+      empezar: false,
+
+      terminado: false,
+
+      preguntaActual: 0,
+
+      respuesta: null,
+
+      puntos: 0,
+
+      resultado: "",
+
+      preguntas:[
+
+        {
+          texto:"¿Qué juegas más?",
+          opciones:[
+            { texto:"Acción", puntos:3 },
+            { texto:"Estrategia", puntos:2 },
+            { texto:"Casual", puntos:1 }
+          ]
+        },
+
+        {
+          texto:"¿Cuántas horas juegas?",
+          opciones:[
+            { texto:"Más de 5", puntos:3 },
+            { texto:"2 a 4", puntos:2 },
+            { texto:"Menos de 1", puntos:1 }
+          ]
+        },
+
+        {
+          texto:"¿Dónde juegas?",
+          opciones:[
+            { texto:"Consola", puntos:3 },
+            { texto:"PC", puntos:2 },
+            { texto:"Celular", puntos:1 }
+          ]
+        }
+
+      ]
+
+    }
+
+  },
+
+  methods:{
+
+    iniciar(){
+
+      if(this.nombre == ""){
+        alert("Escribe tu nombre");
+        return;
+      }
+
+      this.empezar = true;
+
+    },
+
+    siguiente(){
+
+      if(this.respuesta == null){
+        alert("Selecciona una opción");
+        return;
+      }
+
+      this.puntos += this.respuesta;
+
+      this.respuesta = null;
+
+      if(this.preguntaActual < this.preguntas.length -1){
+
+        this.preguntaActual++;
+
+      }else{
+
+        this.finalizar();
+
+      }
+
+    },
+
+    finalizar(){
+
+      this.terminado = true;
+
+      if(this.puntos >= 8){
+        this.resultado = "Gamer Profesional 🔥";
+      }
+      else if(this.puntos >=5){
+        this.resultado = "Gamer Intermedio 😎";
+      }
+      else{
+        this.resultado = "Gamer Casual 🙂";
+      }
+
+    },
+
+    reiniciar(){
+
+      this.empezar = false;
+      this.terminado = false;
+      this.preguntaActual = 0;
+      this.puntos = 0;
+      this.nombre = "";
+      this.resultado = "";
+
+    }
+
+  }
+
+});
+
+app.mount("#app");
+
+</script>
+
+</body>
+</html>
